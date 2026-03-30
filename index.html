@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<title>Premium Video Call UI</title>
+
+<!-- PeerJS CDN -->
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#4facfe,#00f2fe);
+  color: white;
+  text-align: center;
+}
+
+.container {
+  padding: 20px;
+}
+
+h1 {
+  margin-bottom: 10px;
+}
+
+.video-box {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+video {
+  width: 300px;
+  height: 220px;
+  background: black;
+  border-radius: 15px;
+  border: 3px solid white;
+}
+
+.controls {
+  margin-top: 20px;
+}
+
+input {
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  margin: 5px;
+}
+
+button {
+  padding: 10px 20px;
+  border-radius: 12px;
+  border: none;
+  background: #ff4081;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 5px;
+}
+
+button:hover {
+  background: #e91e63;
+}
+
+.id-box {
+  margin-top: 10px;
+  font-size: 18px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎥 Premium Video Calling</h1>
+
+<div class="video-box">
+  <video id="myVideo" autoplay muted></video>
+  <video id="remoteVideo" autoplay></video>
+</div>
+
+<div class="controls">
+
+<input type="text" id="remoteId" placeholder="Remote ID डालें">
+
+<br>
+
+<button onclick="startCall()">📞 Call</button>
+<button onclick="endCall()">❌ End</button>
+
+<div class="id-box">
+आपका ID: <span id="myId">Loading...</span>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let myVideo = document.getElementById("myVideo");
+let remoteVideo = document.getElementById("remoteVideo");
+
+let peer = new Peer();
+
+let myStream;
+let call;
+
+navigator.mediaDevices.getUserMedia({
+  video: true,
+  audio: true
+})
+.then(stream => {
+
+  myStream = stream;
+  myVideo.srcObject = stream;
+
+});
+
+peer.on("open", id => {
+
+  document.getElementById("myId").innerText = id;
+
+});
+
+peer.on("call", incomingCall => {
+
+  call = incomingCall;
+
+  call.answer(myStream);
+
+  call.on("stream", remoteStream => {
+
+    remoteVideo.srcObject = remoteStream;
+
+  });
+
+});
+
+function startCall() {
+
+  let remoteId =
+    document.getElementById("remoteId").value;
+
+  call = peer.call(remoteId, myStream);
+
+  call.on("stream", remoteStream => {
+
+    remoteVideo.srcObject = remoteStream;
+
+  });
+
+}
+
+function endCall() {
+
+  if (call) {
+    call.close();
+    remoteVideo.srcObject = null;
+  }
+
+}
+
+</script>
+
+</body>
+</html>
